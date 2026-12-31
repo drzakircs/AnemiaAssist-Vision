@@ -1,0 +1,8 @@
+.deps/
+__pycache__/
+.venv/
+private-output/
+data/
+*.pt
+*.onnx
+*.onnx.data
