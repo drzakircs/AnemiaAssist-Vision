@@ -157,12 +157,12 @@ def load(path):
 
 
 def export_onnx(checkpoint, dest):
-    import onnx
-    import onnxruntime as ort
     m, provenance = load(checkpoint)
-    example = torch.linspace(0, 1, 3*SIZE*SIZE).reshape(1, 3, SIZE, SIZE)
     if provenance != "research":
         raise ValueError("Refuse to export synthetic smoke weights for display")
+    import onnx
+    import onnxruntime as ort
+    example = torch.linspace(0, 1, 3*SIZE*SIZE).reshape(1, 3, SIZE, SIZE)
     torch.onnx.export(m, example, dest, opset_version=17, dynamo=False,
                       input_names=["rgb"], output_names=["logits"])
     onnx.checker.check_model(str(dest))
@@ -210,7 +210,7 @@ def smoke():
         assert 0 <= result["tile_dice"] <= 1 and 0 <= result["tile_iou"] <= 1
         try:
             export_onnx(c, base/"must-not-exist.onnx")
-        except (ValueError, ModuleNotFoundError):
+        except ValueError:
             pass
         assert not (base/"must-not-exist.onnx").exists()
         print(json.dumps({"smoke": "passed", "parameters": 29761,

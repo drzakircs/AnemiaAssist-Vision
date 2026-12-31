@@ -17,4 +17,11 @@ Measure held-out Dice and IoU, boundary fidelity, model size, and browser load/i
 Show the original smear, reference RBC mask, model mask, and a missed/extra overlay on approved samples. Run inference locally in the browser after export and numerical parity checks. No deployment or real-data efficacy is claimed at this stage.
 
 ## Status
-Repository and model design started. The versioned publication and license are verified. Listing of the actual downloadable image/mask pairs and browser cross-origin access are not yet verified.
+Repository and model design started. The versioned publication and license are verified. The public file listing exposes both original images and binary masks. The direct downloads returned HTTP 403 in this environment; no original images were retrieved. Browser cross-origin access remains unverified.
+
+
+## Presentation preview
+Open `index.html` in a browser. It runs an explicitly labeled synthetic threshold simulation, not the neural network. It uses no dataset, upload, or remote model calls. Source controls were smoke-tested in JavaScript. No GitHub Pages deployment is enabled yet.
+
+## Reproduce the source check
+`pilot-sources.csv` records public file IDs observed in the Mendeley v1 listing. `python fetch_pilot.py` attempts the publisher downloads into ignored local storage. If the publisher returns an access error, stop and use an authorized copy of the matching published PNG pairs.

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>AnemiaAssist Vision | RBC research demo</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#eff3fc;background:#0e1420;line-height:1.55;--ink:#b9c8dd;--border:#293b52;--panel:#172333;--mint:#78e2c4}
+*{box-sizing:border-box}body{margin:0}main{max-width:1120px;padding:32px clamp(16px,5vw,52px) 48px;margin:auto}header{max-width:800px}
+.eyebrow{letter-spacing:.12em;text-transform:uppercase;color:var(--mint);font-size:.75rem;font-weight:700}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.02;margin:.22em 0 .34em;letter-spacing:-.04em}h2{font-size:1.1rem;margin:0 0 .25rem}p{margin:.4rem 0;color:var(--ink)}
+.notice{padding:13px 16px;border:1px solid #4e4c32;border-radius:10px;background:#26271f;color:#f5e3a5;margin:22px 0;font-size:.92rem}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;margin:20px 0}
+label{display:flex;flex-direction:column;gap:5px;font-size:.92rem;font-weight:650}select,button{height:44px;border-radius:9px;border:1px solid var(--border);background:#213249;color:#fff;font:inherit;padding:0 12px}input[type=range]{width:100%;height:36px;accent-color:var(--mint);margin:4px 0}button{background:var(--mint);color:#102c28;border:0;font-weight:700;cursor:pointer}button:hover{background:#9cf2d8}select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #90bcff;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card,.stats{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:14px}.card p{min-height:1.7em;font-size:.82rem;margin-bottom:10px}.stats{margin-top:16px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}.metrics div{border-left:2px solid #407263;padding-left:9px}.metrics dt{color:var(--ink);font-size:.85rem}.metrics dd{margin:0;font-variant-numeric:tabular-nums;font-size:1.2rem;font-weight:700}canvas{display:block;width:100%;border-radius:8px;image-rendering:auto;aspect-ratio:4/3;background:#26313e}
+.legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin:.65rem 0 0;padding:0;list-style:none;color:var(--ink);font-size:.82rem}.swatch{width:.75rem;height:.75rem;border-radius:.2rem;display:inline-block;vertical-align:-1px;margin-right:4px}.fine{margin-top:16px;font-size:.84rem}a{color:#a4d8ff}
+@media(max-width:660px){.controls{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.card p{min-height:0}.metrics dd{font-size:1rem}}
+</style></head>
+<body><main>
+<header><p class="eyebrow">Research prototype · Segmentation</p><h1>AnemiaAssist Vision</h1><p>Compare a synthetic smear, its known foreground, a browser-generated mask, and the disagreements between them.</p></header>
+<div class="notice"><strong>Synthetic demonstration only.</strong> No patient images, diagnostic output, or trained model are included. The result uses a deterministic color-threshold baseline and is not clinical evidence.</div>
+<section class="controls" aria-label="Demo controls">
+<label for="sample">Synthetic scenario <select id="sample"><option value="simple">Clear contrast</option><option value="overlap">Clutter and overlapping cells</option><option value="low">Low contrast and shadows</option></select></label>
+<label for="sense">Color threshold <output id="cutoff" for="sense">38</output><input id="sense" type="range" min="8" max="80" value="38"></label>
+<button id="reset" type="button">Reset demo</button></section>
+<section class="grid" aria-label="Segmentation comparison">
+<article class="card"><h2>1. Synthetic smear</h2><p>Generated on this device. These are not microscopy images.</p><canvas id="source" width="256" height="192" role="img" aria-label="Generated synthetic blood smear"></canvas></article>
+<article class="card"><h2>2. Reference mask</h2><p>Known foreground from the synthetic generator. Not an expert annotation.</p><canvas id="reference" width="256" height="192" role="img" aria-label="Known synthetic foreground mask"></canvas></article>
+<article class="card"><h2>3. Browser baseline mask</h2><p>Computed from red-channel contrast alone, without using the reference mask.</p><canvas id="prediction" width="256" height="192" role="img" aria-label="Browser-computed threshold baseline mask"></canvas></article>
+<article class="card"><h2>4. Disagreement overlay</h2><p>See where the baseline missed known foreground or marked extra pixels.</p><canvas id="errors" width="256" height="192" role="img" aria-label="Mask agreement and disagreement overlay"></canvas><ul class="legend"><li><span class="swatch" style="background:#2ab798"></span>Agreement: foreground</li><li><span class="swatch" style="background:#ffcc69"></span>Missed foreground</li><li><span class="swatch" style="background:#f176a6"></span>Extra foreground</li></ul></article></section>
+<section class="stats" aria-label="Synthetic overlap scores"><dl class="metrics" aria-live="polite"><div><dt>Dice</dt><dd id="dice">—</dd></div><div><dt>IoU</dt><dd id="iou">—</dd></div><div><dt>Pixel baseline time</dt><dd id="time">—</dd></div></dl><p class="fine">These metrics describe this synthetic scene only. Timing excludes scene generation and rendering.</p></section>
+<footer class="fine"><p>Planned validation source: <a href="https://doi.org/10.17632/hms3sjzt7f.1" rel="noopener noreferrer">AneRBC v1 on Mendeley Data</a>. No data is uploaded or downloaded by this demo.</p></footer>
+</main><script>
+"use strict";
+const names=["source","reference","prediction","errors"];
+const els=Object.fromEntries([...names,"sample","sense","cutoff","reset","dice","iou","time"].map(id=>[id,document.getElementById(id)]));
+const W=256,H=192,N=W*H;
+const presets={simple:{seed:113,cells:22,chroma:70,shadow:9,junk:3},overlap:{seed:701,cells:38,chroma:63,shadow:18,junk:7},low:{seed:311,cells:23,chroma:41,shadow:44,junk:6}};
+function rng(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
+function makeScene(name){
+ const p=presets[name],r=rng(p.seed),rgb=new Uint8ClampedArray(4*N),mask=new Uint8Array(N),strength=new Float32Array(N),junk=new Float32Array(N);
+ for(let k=0;k<p.cells+p.junk;k++){
+  const ignore=k>=p.cells,cx=8+r()*(W-16),cy=8+r()*(H-16),rx=(ignore?2:8)+r()*(ignore?4:10),ry=(ignore?2:6)+r()*(ignore?5:8),contrast=(.65+.65*r())*p.chroma;
+  for(let y=Math.max(0,Math.floor(cy-ry));y<=Math.min(H-1,Math.ceil(cy+ry));y++)
+   for(let x=Math.max(0,Math.floor(cx-rx));x<=Math.min(W-1,Math.ceil(cx+rx));x++){
+    const d=((x-cx)/rx)**2+((y-cy)/ry)**2;if(d>1)continue;
+    const i=y*W+x;
+    if(ignore)junk[i]=Math.max(junk[i],contrast*(1-d*.5));
+    else{mask[i]=1;strength[i]=Math.max(strength[i],contrast*(1-.56*Math.exp(-7*d)));}
+   }
+ }
+ for(let i=0;i<N;i++){
+  const x=i%W,y=Math.floor(i/W),light=p.shadow*(.5+.5*Math.sin(x/29+y/41)),noise=(r()-.5)*18,pink=strength[i],debris=junk[i];
+  rgb[i*4]=230-light*.55-pink*.14-debris*.3+noise;
+  rgb[i*4+1]=216-light-pink-debris+noise*.8;
+  rgb[i*4+2]=224-light*.85-pink*.55-debris*.2+noise*1.2;rgb[i*4+3]=255;
+ }
+ return {rgb,mask};
+}
+function baseline(rgb,threshold){const out=new Uint8Array(N);for(let i=0;i<N;i++){const p=4*i;out[i]=rgb[p]-rgb[p+1]>=threshold?1:0;}return out;}
+function score(ref,pred){let t=0,m=0,e=0;for(let i=0;i<N;i++){if(ref[i]){if(pred[i])t++;else m++;}else if(pred[i])e++;}return{dice:(2*t+m+e)?2*t/(2*t+m+e):1,iou:(t+m+e)?t/(t+m+e):1};}
+function render(id,arr){els[id].getContext("2d").putImageData(new ImageData(arr,W,H),0,0);}
+function mono(binary){const a=new Uint8ClampedArray(4*N);for(let i=0;i<N;i++){const p=4*i,v=binary[i];a[p]=v?220:10;a[p+1]=v?246:20;a[p+2]=v?237:30;a[p+3]=255;}return a;}
+function overlay(scene,pred){const a=new Uint8ClampedArray(scene.rgb);for(let i=0;i<N;i++){const t=scene.mask[i],p=pred[i],ix=i*4,color=t&&p?[42,183,152]:t?[255,204,105]:p?[241,118,166]:null;if(color)for(let c=0;c<3;c++)a[ix+c]=a[ix+c]*.2+color[c]*.8;}return a;}
+let state;
+function choose(){state=makeScene(els.sample.value);render("source",state.rgb);render("reference",mono(state.mask));update();}
+function update(){const th=Number(els.sense.value);els.cutoff.value=String(th);const start=performance.now(),pred=baseline(state.rgb,th),ms=performance.now()-start;const q=score(state.mask,pred);render("prediction",mono(pred));render("errors",overlay(state,pred));els.dice.textContent=q.dice.toFixed(3);els.iou.textContent=q.iou.toFixed(3);els.time.textContent=ms.toFixed(2)+" ms";}
+els.sample.addEventListener("change",choose);els.sense.addEventListener("input",update);els.reset.addEventListener("click",()=>{els.sample.value="simple";els.sense.value="38";choose();});choose();
+</script></body></html>
