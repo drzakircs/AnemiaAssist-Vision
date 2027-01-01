@@ -15,6 +15,7 @@
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:22px;padding-top:13px;color:var(--muted);font-size:.79rem}
 @media(max-width:790px){.layout{grid-template-columns:1fr}.rail{position:static;grid-template-columns:1fr 1fr}.hero{align-items:start}}@media(max-width:520px){.hero{display:block}.hero .pill{margin-top:13px}.rail,.grid{grid-template-columns:1fr}.toplink{font-size:.75rem}.notice{margin-bottom:14px}}
 .gallery{padding:12px;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.gallery-head h3{font-size:.92rem;margin:0}.gallery-head>span{font-size:.73rem;color:var(--muted)}.sample-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.sample{display:flex;flex-direction:column;text-align:left;padding:4px;overflow:hidden;gap:5px;min-height:0;color:var(--ink);background:#f7faf8}.sample canvas{width:100%;border-radius:5px}.sample span{font-size:.7rem;line-height:1.25;padding:0 2px 3px;overflow-wrap:anywhere}.sample[aria-pressed=true]{border-color:#28654d;outline:1px solid #28654d;background:#e4f3e9}.sample:focus-visible{outline:3px solid #236d51;outline-offset:2px}.current-sample{font-weight:750;color:var(--green)}@media(max-width:1050px){.sample-list{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:380px){.sample-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#research-collaboration{margin-top:22px;padding:clamp(16px,3vw,28px);border:1px solid var(--line);border-radius:18px;background:rgba(120,226,196,.045)}.research h2{margin:.3rem 0}.research h3{font-size:1rem;margin:0 0 .35rem}.research p{margin:.4rem 0;max-width:72ch}.research-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0}.research-grid article{border:1px solid var(--line);border-radius:12px;padding:14px}.research a{text-decoration:underline;text-underline-offset:3px}.research-contact{font-size:.9rem}
 </style></head>
 <body><main class="shell">
 <nav class="topbar" aria-label="Project navigation"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65"><ellipse cx="12" cy="12" rx="8.5" ry="6"/><ellipse cx="12" cy="12" rx="4" ry="2.5"/><path d="M2 12h2m16 0h2"/></svg></span>AnemiaAssist Vision</div><a class="toplink" href="https://doi.org/10.17632/hms3sjzt7f.1" rel="noopener noreferrer">AneRBC dataset ↗</a></nav>
@@ -32,6 +33,17 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;border
 <article class="card"><div class="card-head"><span class="num">03</span><h3>Browser-generated mask</h3></div><div class="frame"><canvas id="prediction" width="256" height="192" role="img" aria-label="Browser-computed threshold mask"></canvas></div><p>Calculated by pixel contrast. No neural model.</p></article>
 <article class="card"><div class="card-head"><span class="num">04</span><h3>Error overlay</h3></div><div class="frame"><canvas id="errors" width="256" height="192" role="img" aria-label="Foreground agreement and disagreement"></canvas></div><ul class="legend"><li><span class="swatch agree"></span>Matched</li><li><span class="swatch miss"></span>Missed</li><li><span class="swatch extra"></span>Extra</li></ul></article>
 </div></section></div>
+<section id="research-collaboration" class="research" aria-labelledby="research-title">
+<p class="kicker">Research &amp; Collaboration</p>
+<h2 id="research-title">Help validate lightweight RBC segmentation</h2>
+<p>Can a compact model handle blood smears from another lab? AnemiaAssist Vision starts with red blood cell segmentation, not diagnosis.</p>
+<div class="research-grid">
+<article><h3>What’s ready</h3><p>Try six synthetic samples in the browser. A threshold generates the masks shown here. Scores compare them with synthetic references. The gallery does not run a trained model.</p></article>
+<article><h3>What needs testing</h3><p>A small <a href="https://doi.org/10.1093/database/baae120">AneRBC</a> model pilot was exploratory. The revised model reused two test images. Independent performance remains unknown.</p></article>
+<article><h3>What partners can help test</h3><p>We welcome labs, hospitals, and research teams. A second lab could provide approved smears and expert masks. We would measure mask overlap, boundary errors, and browser speed. Joint pilot and funding proposals are welcome.</p></article>
+</div>
+<p class="research-contact"><a href="https://drzakircs.github.io/">Contact Dr. Zakir Khan via his profile ↗</a><br>Start with your institution and research idea. Please do not send patient images or records.</p>
+</section>
 <footer><span>All demo calculations run on this device.</span><a href="https://github.com/drzakircs/AnemiaAssist-Vision" rel="noopener noreferrer">Project source ↗</a></footer>
 </main><script>
 "use strict";
